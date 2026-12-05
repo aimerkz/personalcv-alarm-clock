@@ -6,6 +6,7 @@ wheels/
 *.egg-info
 
 .idea/
+.kilo/
 .vscode/
 
 .venv
@@ -15,3 +16,6 @@ wheels/
 .python-version
 .ruff_cache/
 .mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
