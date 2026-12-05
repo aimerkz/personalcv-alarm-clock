@@ -5,30 +5,29 @@ on:
   schedule:
     - cron: "0 4 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   run-script:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
           version: "latest"
-          activate-environment: true
+          python-version: "3.12"
+          enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --no-install-project --no-dev -n -q
+        run: uv sync --locked --no-install-project --no-dev
 
       - name: Run Python script
-        run: uv run python3 src/main.py
+        run: uv run --no-sync python src/main.py
 
   send-message:
     runs-on: ubuntu-latest
