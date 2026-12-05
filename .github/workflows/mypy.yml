@@ -7,26 +7,31 @@ on:
       - synchronize
       - reopened
 
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mypy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
           version: "latest"
-          activate-environment: true
+          python-version: "3.12"
+          enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --no-install-project -n -q
+        run: uv sync --locked --no-install-project
 
       - name: Set up mypy
         uses: tsuyoshicho/action-mypy@v4
@@ -37,5 +42,5 @@ jobs:
           workdir: .
           setup_method: nothing
           filter_mode: diff_context
-          execute_command: "uv run mypy --config-file pyproject.toml"
+          execute_command: "uv run --no-sync mypy --config-file pyproject.toml"
           fail_on_error: false
